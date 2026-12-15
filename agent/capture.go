@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	claudeplan "github.com/Amir24583/artex-claude-plan"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -26,6 +27,9 @@ import (
 // contiguous run is coalesced into a single record so the trace shows whole
 // messages, not dozens of fragments.
 func captureRun(ctx context.Context, opts agentcore.Options, input string, emit func(db.Activity)) (string, harness.TerminalReason, error) {
+	if cp, ok := opts.Provider.(*claudeplan.Provider); ok {
+		return runClaudePlan(ctx, cp, opts, input, emit)
+	}
 	s := agentcore.NewSession(opts)
 	defer s.Close() // release the session's background-task manager (temp dir + processes)
 	return captureRunSession(ctx, s, input, emit)

@@ -26,6 +26,8 @@ RUN npm run build:static
 # to $TARGETARCH without QEMU.
 FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS build
 WORKDIR /src
+# go.mod replaces the Claude-plan module with ../artex-claude-plan (= /artex-claude-plan here).
+COPY --from=claudeplan . /artex-claude-plan
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
@@ -180,6 +182,10 @@ RUN npm install -g "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" "@playwright/cli@
     && playwright-cli --help \
     && playwright install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/*
+# Claude Code CLI for the "Claude plan" LLM profile (auth: CLAUDE_CODE_OAUTH_TOKEN in .env).
+RUN curl -fsSL https://claude.ai/install.sh | bash \
+    && ln -sf /root/.local/bin/claude /usr/local/bin/claude \
+    && claude --version
 WORKDIR /app
 # Binary compiled from source in the build stage above.
 COPY --from=build /out/artex /app/artex

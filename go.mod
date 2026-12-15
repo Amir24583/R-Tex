@@ -3,6 +3,7 @@ module github.com/Autumn-27/artex
 go 1.26.10
 
 require (
+	github.com/Amir24583/artex-claude-plan v0.0.0
 	github.com/Autumn-27/norma v0.4.11
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
@@ -62,3 +63,7 @@ require (
 )
 
 replace github.com/Autumn-27/norma => github.com/BaaRai/Norma v0.4.11
+
+// Claude-plan backend lives in its own repo, checked out next to this one
+// (Docker build: the "claudeplan" build context, see docker-compose.yml).
+replace github.com/Amir24583/artex-claude-plan => ../artex-claude-plan
