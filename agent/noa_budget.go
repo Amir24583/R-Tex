@@ -27,6 +27,11 @@ type noaBudgetProvider struct {
 	window int
 }
 
+// UnwrapProvider exposes the wrapped provider (see claudePlanFor).
+func (p *noaBudgetProvider) UnwrapProvider(ctx context.Context) (context.Context, llm.Provider) {
+	return ctx, p.Provider
+}
+
 func (p *noaBudgetProvider) check(req llm.CompletionRequest) error {
 	estimate := sidequestion.EstimateInputTokens(req) + max(req.MaxTokens, 0) + noaRequestOverhead
 	if estimate > p.window {
