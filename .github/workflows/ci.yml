@@ -29,6 +29,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      # go.mod replaces the Claude-plan module with ../artex-claude-plan, which
+      # is this repository's main branch.
+      - name: check out the Claude-plan module
+        run: git clone -q --depth 1 --branch main "https://github.com/$GITHUB_REPOSITORY" ../artex-claude-plan
       - name: gofmt
         run: |
           files=$(gofmt -l $(git ls-files '*.go'))
@@ -110,6 +114,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+      # go.mod replaces the Claude-plan module with ../artex-claude-plan, which
+      # is this repository's main branch.
+      - name: check out the Claude-plan module
+        run: git clone -q --depth 1 --branch main "https://github.com/$GITHUB_REPOSITORY" ../artex-claude-plan
       - name: toolchain in use
         run: go version
       - run: go build ./...
