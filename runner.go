@@ -163,7 +163,8 @@ func Run(ctx context.Context, j Job) (Result, error) {
 
 	cmd := exec.CommandContext(ctx, st.Binary, Args(j, cfgPath)...)
 	cmd.Dir = dir
-	cmd.Env = jobEnv()
+	// The CLI drops an HTTP tool call after 60s by default; scans and approvals take longer.
+	cmd.Env = append(jobEnv(), fmt.Sprintf("MCP_TOOL_TIMEOUT=%d", st.Timeout.Milliseconds()))
 	cmd.Stdin = strings.NewReader(j.Prompt)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -281,7 +282,8 @@ func parseStream(r interface{ Read([]byte) (int, error) }, on func(Event)) (Resu
 			res.Text = ln.Result
 			res.StopReason = ln.StopReason
 			if ln.Usage != nil {
-				res.Usage = Usage{ln.Usage.InputTokens, ln.Usage.OutputTokens, ln.Usage.CacheReadTokens, ln.Usage.CacheWriteTokens}
+				// norma convention: InputTokens includes the cache buckets
+				res.Usage = Usage{ln.Usage.InputTokens + ln.Usage.CacheReadTokens + ln.Usage.CacheWriteTokens, ln.Usage.OutputTokens, ln.Usage.CacheReadTokens, ln.Usage.CacheWriteTokens}
 			}
 			if ln.IsError {
 				msg := ln.Result
