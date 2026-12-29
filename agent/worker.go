@@ -855,6 +855,16 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 		input += "\n\n" + limits
 	}
 
+	// A Claude-plan run is one CLI job without a resumable session: a rerun starts
+	// from the current overview (facts already written back are in it).
+	if _, cp, _ := claudePlanFor(ctx, opts.Provider); cp != nil {
+		if message != "" {
+			input += "\n\n[New intent entered via human conversation]\n" + message + "\n\nExecute this human input first."
+		}
+		_, reason, err := captureRun(ctx, opts, input, emitWrap)
+		return reason, tsx.Writes(), err
+	}
+
 	// Experimental: when on, noa takes over context compression (archives persist under <workDir>/noa/<SessionID>).
 	noaSession := WorkerSessionID(ts.ID(), intent.ID)
 	enableNoa(&opts, w.noaEnabledFn, w.workDir, noaSession, noaWarn(noaSession))

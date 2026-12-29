@@ -335,6 +335,16 @@ func (r *taskLLMRuntime) streamHooks() taskLLMStreamHooks {
 	}
 }
 
+// UnwrapProvider resolves the provider this task runs on now and tags ctx with
+// the task id, as Stream does (see agent.claudePlanFor).
+func (r *taskLLMRuntime) UnwrapProvider(ctx context.Context) (context.Context, llm.Provider) {
+	sel, err := r.currentFor(ctx)
+	if err != nil {
+		return ctx, nil // the normal call path reports the error
+	}
+	return llmrec.WithTaskID(ctx, r.taskID), sel.provider
+}
+
 func (r *taskLLMRuntime) Stream(ctx context.Context, req llm.CompletionRequest) iter.Seq2[llm.StreamEvent, error] {
 	ctx = llmrec.WithTaskID(ctx, r.taskID)
 	return streamTaskLLM(ctx, r.taskID, req, r.streamHooks())

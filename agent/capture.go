@@ -7,7 +7,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	claudeplan "github.com/Amir24583/artex-claude-plan"
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/artex/sidequestion"
@@ -28,8 +27,8 @@ import (
 // contiguous run is coalesced into a single record so the trace shows whole
 // messages, not dozens of fragments.
 func captureRun(ctx context.Context, opts agentcore.Options, input string, emit func(db.Activity)) (string, harness.TerminalReason, error) {
-	if cp, ok := opts.Provider.(*claudeplan.Provider); ok {
-		return runClaudePlan(ctx, cp, opts, input, emit)
+	if pctx, cp, rec := claudePlanFor(ctx, opts.Provider); cp != nil {
+		return runClaudePlan(pctx, cp, rec, opts, input, emit)
 	}
 	s := newSession(opts)
 	defer s.Close() // release the session's background-task manager (temp dir + processes)

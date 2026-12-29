@@ -53,6 +53,16 @@ func (p *planningProvider) observe(stop string) {
 		p.refused.Store(true)
 	}
 }
+
+// UnwrapProvider exposes the wrapped provider (see agent.claudePlanFor). With the
+// budget spent it hides it: the normal call path then reports the exhaustion.
+func (p *planningProvider) UnwrapProvider(ctx context.Context) (context.Context, llm.Provider) {
+	if p.budget != nil && p.budget.HardExhausted() {
+		return ctx, nil
+	}
+	return ctx, p.Provider
+}
+
 func (p *planningProvider) Complete(ctx context.Context, req llm.CompletionRequest) (llm.Message, string, llm.Usage, error) {
 	if p.budget != nil && p.budget.HardExhausted() {
 		return llm.Message{}, "", llm.Usage{}, ErrTaskBudgetExhausted

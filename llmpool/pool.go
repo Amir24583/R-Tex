@@ -68,6 +68,12 @@ func New(members []*Member, health *Registry) *Pool {
 // Members returns the chain in order (read-only).
 func (p *Pool) Members() []*Member { return p.members }
 
+// UnwrapProvider exposes the chain head (see agent.claudePlanFor).
+// shortcut: a Claude-plan run does not fail over to the other members, revisit when mixed chains are used.
+func (p *Pool) UnwrapProvider(ctx context.Context) (context.Context, llm.Provider) {
+	return ctx, p.Head().Prov
+}
+
 // Head returns the first member of the chain.
 func (p *Pool) Head() *Member { return p.members[0] }
 

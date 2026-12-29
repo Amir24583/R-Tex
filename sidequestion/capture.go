@@ -147,6 +147,11 @@ type boundProvider struct {
 // Bind belongs immediately around a concrete provider, inside any routing pool.
 func Bind(inner llm.Provider, model Model) llm.Provider { return &boundProvider{inner, model} }
 
+// UnwrapProvider exposes the wrapped provider (see agent.claudePlanFor).
+func (p *boundProvider) UnwrapProvider(ctx context.Context) (context.Context, llm.Provider) {
+	return ctx, p.inner
+}
+
 func (p *boundProvider) Stream(ctx context.Context, req llm.CompletionRequest) iter.Seq2[llm.StreamEvent, error] {
 	return func(yield func(llm.StreamEvent, error) bool) {
 		c, _ := ctx.Value(attemptKey{}).(*Capture)
