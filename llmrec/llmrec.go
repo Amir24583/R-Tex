@@ -95,6 +95,29 @@ func Wrap(inner llm.Provider, pg *db.DB, model, profName, thinkingType, reasonin
 	}
 }
 
+// UnwrapProvider exposes the wrapped provider (see agent.claudePlanFor).
+func (r *Recorder) UnwrapProvider(ctx context.Context) (context.Context, llm.Provider) {
+	return ctx, r.inner
+}
+
+// Meter writes the usage of a run that bypassed Stream/Complete: a Claude-plan
+// agent run is one CLI job, not a series of provider calls. No bodies are kept.
+func (r *Recorder) Meter(ctx context.Context, usage llm.Usage, latency time.Duration, err error) {
+	parsedID, worker := parseSession(transcript.SessionIDFrom(ctx))
+	if ov := workerFrom(ctx); ov != "" {
+		worker = ov
+	}
+	taskID := TaskIDFrom(ctx)
+	if taskID == "" {
+		taskID = parsedID
+	}
+	status := "ok"
+	if err != nil {
+		status = "error"
+	}
+	r.recordUsage(ctx, taskID, db.ParseExpID(parsedID), worker, usage, int(latency.Milliseconds()), status)
+}
+
 // parseSession extracts task id and worker role from session strings like
 // "exp1-worker-i3" → ("1", "worker") or "exp2-planner" → ("2", "planner").
 func parseSession(s string) (taskID, worker string) {
